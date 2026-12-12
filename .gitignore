@@ -1,0 +1,39 @@
+﻿# dependencies
+node_modules/
+
+# env
+.env
+.env.*
+!.env.example
+
+# build
+dist/
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# cache
+.cache/
+.vite/
+*.tsbuildinfo
+
+# temp
+tmp/
+temp/
+
+# project specific
+apify/storage/
+data/internal_docs.json
+index.dev.html
+sheet_status.json
+source_status.json

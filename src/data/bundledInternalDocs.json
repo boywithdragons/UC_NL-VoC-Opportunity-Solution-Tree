@@ -1,0 +1,41 @@
+[
+  {
+    "id": "doc_uc_fy25_shareholder_letter_01",
+    "source_channel": "Internal Docs",
+    "source_url": "https://www.urbancompany.com/investor-relations",
+    "author_hash": "uc_fy25_letter",
+    "published_at": "2025-05-15T00:00:00.000Z",
+    "ingested_at": "2025-05-15T00:00:00.000Z",
+    "raw_text": "In FY25, repeat booking behavior remained a key growth lever. Customers who completed onboarding smoothly showed higher 90-day repeat intent, while service variability and post-service follow-up gaps contributed to drop-offs in some categories.",
+    "service_category": "Cleaning",
+    "journey_stage": "Post-Service",
+    "doc_type": "shareholder_letter",
+    "title": "Urban Company FY25 Shareholder Letter (Bundled Excerpt)"
+  },
+  {
+    "id": "doc_uc_fy26_earnings_call_01",
+    "source_channel": "Internal Docs",
+    "source_url": "https://www.urbancompany.com/investor-relations",
+    "author_hash": "uc_fy26_earnings",
+    "published_at": "2026-02-10T00:00:00.000Z",
+    "ingested_at": "2026-02-10T00:00:00.000Z",
+    "raw_text": "Management noted that trust, arrival predictability, and pricing transparency continue to influence repeat booking decisions. In home services, customers often compare alternatives after unsatisfactory fulfillment experiences, especially in dense metro markets.",
+    "service_category": "Appliance Repair",
+    "journey_stage": "Fulfillment",
+    "doc_type": "earnings_call_transcript",
+    "title": "Urban Company FY26 Earnings Call Transcript (Bundled Excerpt)"
+  },
+  {
+    "id": "doc_nextleap_90d_brief_01",
+    "source_channel": "Internal Docs",
+    "source_url": "https://example.com/nextleap-urban-company-90d-repeat-booking",
+    "author_hash": "nextleap_brief",
+    "published_at": "2025-11-01T00:00:00.000Z",
+    "ingested_at": "2025-11-01T00:00:00.000Z",
+    "raw_text": "The NextLeap brief highlights that 90-day repeat booking is constrained by inconsistent service quality, unclear pricing expectations, and weak post-service reassurance. Customers who receive proactive updates and clear next-step recommendations are more likely to return within 90 days.",
+    "service_category": "Salon",
+    "journey_stage": "Booking",
+    "doc_type": "product_brief",
+    "title": "NextLeap Urban Company 90-Day Repeat Booking Brief (Bundled Excerpt)"
+  }
+]
