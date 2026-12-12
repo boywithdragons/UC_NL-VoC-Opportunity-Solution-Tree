@@ -1,0 +1,72 @@
+name: Sync VoC Discovery (Apify + Gemini + Sheets)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: 'Lookback window in days'
+        required: false
+        default: '365'
+  schedule:
+    - cron: '30 2 * * 1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voc-ost-sync-v2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate required secrets
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -e
+          test -n "$GOOGLE_SHEET_ID" || { echo "Missing GOOGLE_SHEET_ID"; exit 1; }
+          test -n "$GOOGLE_SERVICE_ACCOUNT_JSON" || { echo "Missing GOOGLE_SERVICE_ACCOUNT_JSON"; exit 1; }
+          test -n "$GEMINI_API_KEY" || { echo "Missing GEMINI_API_KEY"; exit 1; }
+          test -n "$APIFY_TOKEN" || echo "Warning: APIFY_TOKEN missing; collection may skip."
+
+      - name: Run discovery pipeline
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_VIDEO_URLS: ${{ vars.YOUTUBE_VIDEO_URLS }}
+        run: node scripts/run_discovery.mjs --lookbackDays "${{ github.event.inputs.lookback_days || '365' }}"
+
+      - name: Publish status summary
+        if: always()
+        run: |
+          echo "## VoC sync summary" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f public/source_status.json ]; then
+            node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('public/source_status.json','utf8'));console.log('- counts:', JSON.stringify(s.counts||{}));" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f public/sheet_status.json ]; then
+            node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('public/sheet_status.json','utf8'));console.log('- sheets ok:', s.ok, s.error || '');" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit generated snapshot/status files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/ost_snapshot.json src/data/ost_snapshot.json public/source_status.json public/sheet_status.json || true
+          git diff --cached --quiet || git commit -m "chore: refresh VoC discovery snapshot"
+          git push
