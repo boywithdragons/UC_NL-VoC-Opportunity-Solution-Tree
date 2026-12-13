@@ -56,16 +56,9 @@ jobs:
           YOUTUBE_VIDEO_URLS: ${{ vars.YOUTUBE_VIDEO_URLS }}
         run: node scripts/run_discovery.mjs --lookbackDays "${{ github.event.inputs.lookback_days || '365' }}"
 
-      - name: Publish status summary
+      - name: Publish AI evidence summary
         if: always()
-        run: |
-          echo "## VoC sync summary" >> "$GITHUB_STEP_SUMMARY"
-          if [ -f public/source_status.json ]; then
-            node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('public/source_status.json','utf8'));console.log('- counts:', JSON.stringify(s.counts||{}));" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          if [ -f public/sheet_status.json ]; then
-            node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('public/sheet_status.json','utf8'));console.log('- sheets ok:', s.ok, s.error || '');" >> "$GITHUB_STEP_SUMMARY"
-          fi
+        run: node scripts/summarize_run.mjs | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Commit generated snapshot/status files
         run: |
