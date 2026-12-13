@@ -200,4 +200,4 @@ export async function extractSignalsWithGemini(records = [], options = {}) {
   return signals;
 }
 
-export { PROBLEM_THEMES, normalizeTheme };
+export { PROBLEM_THEMES, normalizeTheme, callGemini };

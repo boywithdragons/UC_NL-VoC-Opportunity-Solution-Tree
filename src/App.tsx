@@ -102,7 +102,7 @@ export default function App() {
         </div>
         {activeTab === 'priority' && <PriorityMatrixTab rows={filtered} onSelect={setSelected} />}
         {activeTab === 'ost' && <OstTreeTab rows={filtered} onSelect={setSelected} />}
-        {activeTab === 'qa' && <DiscoveryQaTab dataset={{ sourceLabel: data?.meta?.source || 'bundled_snapshot', records: data?.raw_voc || [] }} />}
+        {activeTab === 'qa' && <DiscoveryQaTab dataset={{ sourceLabel: data?.meta?.source || 'bundled_snapshot', records: data?.ai_signals?.length ? data.ai_signals : data?.raw_voc || [] }} precomputed={data?.discovery_qa || null} />}
         {activeTab === 'impact' && <ImpactModelTab />}
       </section>
       <ConnectSheetModal open={showConnectModal} maskedValue={maskedSheetInput} onChangeMasked={setMaskedSheetInput} onClose={() => setShowConnectModal(false)} onLoad={onLoadSheet} loading={loadingSheet} />

@@ -74,6 +74,18 @@ if (snapshot) {
       lines.push(`  Problem: ${signal.recurring_problem} · JTBD: ${signal.blocked_jtbd} · Metric: ${signal.target_metric}`);
     });
   }
+
+  const qa = snapshot.discovery_qa;
+  if (qa?.answers?.length) {
+    lines.push('', `### Discovery Q&A (${qa.source || 'gemini'} · ${qa.model || 'n/a'})`, '');
+    qa.answers.forEach((answer, index) => {
+      lines.push(`**Q${index + 1}. ${answer.question}**`);
+      lines.push(`${clip(answer.answer, 320)}`);
+      const quote = (answer.citations || [])[0];
+      if (quote) lines.push(`> "${clip(quote, 200)}"`);
+      lines.push('');
+    });
+  }
 }
 
 process.stdout.write(`${lines.join('\n')}\n`);
