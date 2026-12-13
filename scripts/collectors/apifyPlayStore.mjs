@@ -40,6 +40,7 @@ async function fetchPlayStoreLibrary({ appId, country, maxItems }) {
 
 export async function collectPlayStoreRecords({ apifyToken, actorId = 'masait/apify-google-play-reviews-scraper', appId = DEFAULT_APP_ID, country = 'in', maxItems = 80 } = {}) {
   const warnings = [];
+  const actorNotes = [];
   const limit = Math.max(10, Number(maxItems) || 80);
   const candidates = [
     { appIds: [appId], country, lang: 'en', maxItems: limit, sort: 'newest' },
@@ -55,24 +56,24 @@ export async function collectPlayStoreRecords({ apifyToken, actorId = 'masait/ap
         const ds = await client.dataset(run.defaultDatasetId).listItems();
         const items = ds.items || [];
         if (!items.length) {
-          warnings.push(`Google Play actor returned 0 items for input keys [${Object.keys(input).join(', ')}].`);
+          actorNotes.push(`actor returned 0 items for input keys [${Object.keys(input).join(', ')}]`);
           continue;
         }
-        const records = items.map((item) => mapItem(item, appId)).filter(Boolean);
+        const records = items.slice(0, limit).map((item) => mapItem(item, appId)).filter(Boolean);
         if (records.length) return { records, warnings };
-        warnings.push('Google Play actor items had no usable review text; trying fallback.');
+        actorNotes.push('actor items had no usable review text');
       } catch (error) {
-        warnings.push(`Google Play actor input [${Object.keys(input).join(', ')}] failed: ${error.message}`);
+        actorNotes.push(`input [${Object.keys(input).join(', ')}] failed: ${error.message}`);
       }
     }
   } else {
-    warnings.push('APIFY_TOKEN missing; Google Play actor skipped.');
+    actorNotes.push('APIFY_TOKEN missing');
   }
 
   try {
     const records = await fetchPlayStoreLibrary({ appId, country, maxItems: limit });
     if (records.length) {
-      warnings.push(`Google Play: using google-play-scraper fallback (${records.length} reviews).`);
+      warnings.push(`Google Play: Apify actor unavailable (${actorNotes[0] || 'no usable items'}); using google-play-scraper fallback (${records.length} reviews).`);
       return { records, warnings };
     }
     warnings.push('Google Play: library fallback returned no reviews.');
@@ -80,5 +81,6 @@ export async function collectPlayStoreRecords({ apifyToken, actorId = 'masait/ap
     warnings.push(`Google Play: library fallback failed: ${error.message}`);
   }
 
+  warnings.push(...actorNotes.map((note) => `Google Play actor: ${note}`));
   return { records: [], warnings };
 }

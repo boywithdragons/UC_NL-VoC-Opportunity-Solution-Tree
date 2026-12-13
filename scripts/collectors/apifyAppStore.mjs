@@ -64,13 +64,11 @@ async function fetchAppleRss({ appId, country, maxItems }) {
 
 export async function collectAppStoreRecords({ apifyToken, actorId = 'apify/app-store-reviews-scraper', appId = DEFAULT_APP_ID, country = 'in', maxItems = 80 } = {}) {
   const warnings = [];
+  const actorNotes = [];
   const limit = Math.max(10, Number(maxItems) || 80);
   const numericAppId = String(appId).replace(/^id/, '');
   const candidates = [
-    { apps: [numericAppId], country, maxItems: limit, sort: 'recent' },
-    { apps: [{ id: numericAppId }], country, maxItems: limit, sort: 'recent' },
-    { appIds: [numericAppId], country, maxItems: limit, sort: 'recent' },
-    { appId: numericAppId, country, maxItems: limit }
+    { apps: [numericAppId], country, maxItems: limit, sort: 'recent' }
   ];
 
   if (apifyToken) {
@@ -81,24 +79,24 @@ export async function collectAppStoreRecords({ apifyToken, actorId = 'apify/app-
         const ds = await client.dataset(run.defaultDatasetId).listItems();
         const items = ds.items || [];
         if (!items.length) {
-          warnings.push(`App Store actor returned 0 items for input keys [${Object.keys(input).join(', ')}].`);
+          actorNotes.push(`actor returned 0 items for input keys [${Object.keys(input).join(', ')}]`);
           continue;
         }
-        const records = items.map((item) => mapActorItem(item, country, numericAppId)).filter(Boolean);
+        const records = items.slice(0, limit).map((item) => mapActorItem(item, country, numericAppId)).filter(Boolean);
         if (records.length) return { records, warnings };
-        warnings.push('App Store actor items had no usable review text; trying fallback.');
+        actorNotes.push('actor items had no usable review text');
       } catch (error) {
-        warnings.push(`App Store actor input [${Object.keys(input).join(', ')}] failed: ${error.message}`);
+        actorNotes.push(`input [${Object.keys(input).join(', ')}] failed: ${error.message}`);
       }
     }
   } else {
-    warnings.push('APIFY_TOKEN missing; App Store actor skipped.');
+    actorNotes.push('APIFY_TOKEN missing');
   }
 
   try {
     const records = await fetchAppleRss({ appId: numericAppId, country, maxItems: limit });
     if (records.length) {
-      warnings.push(`App Store: using public Apple RSS fallback (${records.length} reviews).`);
+      warnings.push(`App Store: Apify actor unavailable (${actorNotes[0] || 'no usable items'}); using Apple RSS fallback (${records.length} reviews).`);
       return { records, warnings };
     }
     warnings.push('App Store: Apple RSS fallback returned no reviews.');
@@ -106,5 +104,6 @@ export async function collectAppStoreRecords({ apifyToken, actorId = 'apify/app-
     warnings.push(`App Store: Apple RSS fallback failed: ${error.message}`);
   }
 
+  warnings.push(...actorNotes.map((note) => `App Store actor: ${note}`));
   return { records: [], warnings };
 }

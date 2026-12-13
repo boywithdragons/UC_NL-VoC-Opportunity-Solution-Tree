@@ -17,7 +17,7 @@ const PROBLEM_THEMES = [
 ];
 
 const THEME_RULES = [
-  [/no.?show|not show|never showed|didn.?t show|fake status|ghost|not turned up|not arrived/, 'Professional no-shows and fake status updates'],
+  [/no.?show|never showed|didn.?t show|did not show|never came|didn.?t come|didn.?t turn up|not turned up|not arrived|fake status|ghost/, 'Professional no-shows and fake status updates'],
   [/cancel|refund|reschedul/, 'Cancellation, refund, and rescheduling friction'],
   [/price|pricing|charge|expensive|cost|billing|overcharg|hidden fee|extra money/, 'Pricing opacity and unexpected charges'],
   [/support|bot|complaint|resolve|response|chat|helpline|ticket/, 'Unresponsive support and unresolved complaints'],
@@ -25,7 +25,7 @@ const THEME_RULES = [
   [/safety|trust|privacy|security|harass|misbehav|behaviour|behavior|safe/, 'Trust, safety, and privacy concerns at home'],
   [/rebook|repeat|again|continuity|same professional|regular/, 'Rebooking friction and no trusted professional continuity'],
   [/availab|coverage|city|area|locat|operate|mangalore|tier.?2|not available/, 'Service availability and coverage gaps'],
-  [/app|payment|booking flow|ui|login|otp|coupon|wallet|checkout/, 'App, payment, and booking flow friction'],
+  [/\bapp\b|\bapps\b|payment|booking flow|\bui\b|login|otp|coupon|wallet|checkout/, 'App, payment, and booking flow friction'],
   [/subscription|instahelp|insta help|plus|membership|plan/, 'Subscription and value mismatch'],
   [/denied|denial|eligible|eligibility|refus|reject/, 'Booking denial and eligibility friction'],
   [/late|delay|arriv|slot|time|wait|punctual|reschedul/, 'Arrival delays and scheduling failures'],
@@ -65,22 +65,82 @@ function buildPrompt(records) {
 
 async function callGemini({ apiKey, model, prompt }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 8192 }
-    })
+  const body = JSON.stringify({
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 8192 }
   });
-  if (!res.ok) {
-    const body = (await res.text()).slice(0, 400);
-    throw new Error(`Gemini API error ${res.status} (model ${model}): ${body}`);
+  const delays = [10000, 30000, 60000];
+  let lastError;
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    } catch (error) {
+      lastError = error;
+    }
+    if (res) {
+      if (res.ok) {
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
+        const cleaned = text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (error) {
+          lastError = new Error(`Gemini returned invalid JSON (model ${model}): ${error.message}`);
+        }
+      } else {
+        const text = (await res.text()).slice(0, 400);
+        lastError = new Error(`Gemini API error ${res.status} (model ${model}): ${text}`);
+        const retryable = res.status === 429 || res.status >= 500;
+        if (!retryable) throw lastError;
+      }
+    }
+    if (attempt < delays.length) await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
   }
-  const json = await res.json();
-  const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
-  const cleaned = text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-  return JSON.parse(cleaned);
+  throw lastError;
+}
+
+const HEURISTIC_META = {
+  'Arrival delays and scheduling failures': { jtbd: 'Get the professional to arrive at the promised slot', metric: 'Repeat Booking', severity: 4 },
+  'Professional no-shows and fake status updates': { jtbd: 'Have the booked professional actually arrive and complete the service', metric: 'Cancellation Rate', severity: 5 },
+  'Inconsistent service quality and untrained professionals': { jtbd: 'Receive a consistently high-quality service outcome', metric: 'Repeat Booking', severity: 4 },
+  'Pricing opacity and unexpected charges': { jtbd: 'Understand and trust the final service price', metric: 'Activation', severity: 4 },
+  'Cancellation, refund, and rescheduling friction': { jtbd: 'Cancel or reschedule without penalties or friction', metric: 'Cancellation Rate', severity: 4 },
+  'Unresponsive support and unresolved complaints': { jtbd: 'Get complaints resolved quickly by support', metric: 'Repeat Booking', severity: 4 },
+  'Property damage and lack of accountability': { jtbd: 'Trust that property is safe and damage is compensated', metric: 'Repeat Booking', severity: 5 },
+  'Trust, safety, and privacy concerns at home': { jtbd: 'Feel safe and comfortable with a professional at home', metric: 'Repeat Booking', severity: 5 },
+  'Rebooking friction and no trusted professional continuity': { jtbd: 'Rebook a trusted professional with low effort', metric: 'Repeat Booking', severity: 3 },
+  'Service availability and coverage gaps': { jtbd: 'Access the service in the desired location and time', metric: 'Activation', severity: 3 },
+  'App, payment, and booking flow friction': { jtbd: 'Complete booking and payment without app friction', metric: 'Onboarding Churn', severity: 3 },
+  'Subscription and value mismatch': { jtbd: 'Get clear value from subscription or membership plans', metric: 'Repeat Booking', severity: 3 },
+  'Booking denial and eligibility friction': { jtbd: 'Book a service without being denied unexpectedly', metric: 'Activation', severity: 4 },
+  'Other service experience friction': { jtbd: 'Complete the service reliably with clear expectations', metric: 'Repeat Booking', severity: 3 }
+};
+
+function heuristicSignal(rec, model) {
+  const channel = rec.source_channel || 'Internal Docs';
+  const channelWeight = channel === 'YouTube' ? 1.1 : channel === 'Reddit' ? 1.15 : channel === 'App Store' || channel === 'Google Play' ? 1.2 : 1.3;
+  const theme = normalizeTheme('', '', rec.raw_text);
+  const meta = HEURISTIC_META[theme] || HEURISTIC_META['Other service experience friction'];
+  return {
+    signal_id: `sig_${rec.voc_id}`,
+    voc_id: rec.voc_id,
+    recurring_problem: theme,
+    problem_detail: '',
+    blocked_jtbd: meta.jtbd,
+    severity_score: meta.severity,
+    channel_weight: channelWeight,
+    evidence_weight: Number((meta.severity * channelWeight).toFixed(2)),
+    target_metric: meta.metric,
+    extracted_quote: cleanText(rec.raw_text).slice(0, 220),
+    processed_at: new Date().toISOString(),
+    service_category: normalizeCategory(rec.service_category),
+    journey_stage: normalizeJourney(rec.journey_stage),
+    silent_churn: false,
+    source_channel: channel,
+    extraction_source: 'fallback',
+    extraction_model: model
+  };
 }
 
 export async function extractSignalsWithGemini(records = [], options = {}) {
@@ -89,16 +149,26 @@ export async function extractSignalsWithGemini(records = [], options = {}) {
   if (!apiKey) throw new Error('GEMINI_API_KEY is required');
   const batchSize = Math.max(10, Number(options.batchSize || 30));
   const allItems = [];
+  const degradedBatches = [];
   for (let i = 0; i < records.length; i += batchSize) {
     const slice = records.slice(i, i + batchSize);
-    const parsed = await callGemini({ apiKey, model, prompt: buildPrompt(slice) });
-    const items = Array.isArray(parsed.items) ? parsed.items : [];
-    allItems.push(...items.map((x) => ({ ...x, __offset: i })));
+    try {
+      const parsed = await callGemini({ apiKey, model, prompt: buildPrompt(slice) });
+      const items = Array.isArray(parsed.items) ? parsed.items : [];
+      allItems.push(...items.map((x) => ({ ...x, __offset: i })));
+    } catch (error) {
+      degradedBatches.push(error.message);
+      allItems.push(...slice.map((rec, idx) => ({ __offset: i, idx, __heuristic: true, __rec: rec })));
+    }
   }
 
   const signals = [];
   for (const item of allItems) {
     if (item.is_relevant === false) continue;
+    if (item.__heuristic && item.__rec) {
+      signals.push(heuristicSignal(item.__rec, model));
+      continue;
+    }
     const rec = records[(item.__offset || 0) + Number(item.idx || 0)];
     if (!rec) continue;
     const severity = Math.max(1, Math.min(5, Number(item.severity_score || 3)));
@@ -126,7 +196,8 @@ export async function extractSignalsWithGemini(records = [], options = {}) {
       extraction_model: model
     });
   }
+  signals.degradedBatches = degradedBatches;
   return signals;
 }
 
-export { PROBLEM_THEMES };
+export { PROBLEM_THEMES, normalizeTheme };
