@@ -7,6 +7,10 @@ on:
         description: 'Lookback window in days'
         required: false
         default: '365'
+      gemini_model:
+        description: 'Gemini model id (override)'
+        required: false
+        default: 'gemini-3.5-flash-lite'
   schedule:
     - cron: '30 2 * * 1'
 
@@ -53,6 +57,8 @@ jobs:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ github.event.inputs.gemini_model || vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          APIFY_MAX_ITEMS_PER_SOURCE: ${{ vars.APIFY_MAX_ITEMS_PER_SOURCE || '60' }}
           YOUTUBE_VIDEO_URLS: ${{ vars.YOUTUBE_VIDEO_URLS }}
         run: node scripts/run_discovery.mjs --lookbackDays "${{ github.event.inputs.lookback_days || '365' }}"
 

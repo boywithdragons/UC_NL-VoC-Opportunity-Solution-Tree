@@ -85,6 +85,7 @@ export default function EvidenceDrawer({ opp, onClose }: Props) {
                   <Chip label={item.journey_stage || raw.journey_stage || 'n/a'} tone="ink" />
                   <Chip label={item.service_category || raw.service_category || 'n/a'} tone="ink" />
                   {item.silent_churn && <Chip label="Silent churn" tone="green" />}
+                  {item.extraction_source && <Chip label={item.extraction_source === 'gemini' ? `Gemini${item.extraction_model ? ` · ${item.extraction_model}` : ''}` : `Extraction: ${item.extraction_source}`} tone={item.extraction_source === 'gemini' ? 'green' : 'ink'} />}
                 </div>
 
                 <div style={{ fontSize: 13, color: 'var(--ink-900)', fontStyle: 'italic' }}>

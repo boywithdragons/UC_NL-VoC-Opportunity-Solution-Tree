@@ -41,9 +41,15 @@ if (snapshot) {
   }, {});
   const silentChurn = signals.filter((signal) => signal.silent_churn).length;
   const highSeverity = signals.filter((signal) => Number(signal.severity_score) >= 4).length;
+  const byExtractor = signals.reduce((acc, signal) => {
+    const key = signal.extraction_source || 'unknown';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
 
   lines.push(`- Raw records by source: \`${JSON.stringify(byChannel)}\``);
   lines.push(`- AI signals: ${signals.length} · high severity (4–5): ${highSeverity} · silent churn: ${silentChurn}`);
+  lines.push(`- Extraction source: \`${JSON.stringify(byExtractor)}\``);
 
   const opportunities = snapshot.opportunity_matrix || [];
   lines.push('', '### Top opportunities (pipeline output)', '');
@@ -63,7 +69,7 @@ if (snapshot) {
     lines.push('_No signals extracted._');
   } else {
     signals.slice(0, 5).forEach((signal) => {
-      lines.push(`- **[${signal.source_channel || 'n/a'}]** severity ${signal.severity_score}/5 · ${signal.journey_stage || 'n/a'} · ${signal.service_category || 'n/a'} · silent_churn=${signal.silent_churn}`);
+      lines.push(`- **[${signal.source_channel || 'n/a'}]** severity ${signal.severity_score}/5 · ${signal.journey_stage || 'n/a'} · ${signal.service_category || 'n/a'} · silent_churn=${signal.silent_churn} · via ${signal.extraction_source || 'unknown'}`);
       lines.push(`  > "${clip(signal.extracted_quote)}"`);
       lines.push(`  Problem: ${signal.recurring_problem} · JTBD: ${signal.blocked_jtbd} · Metric: ${signal.target_metric}`);
     });
