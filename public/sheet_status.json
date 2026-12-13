@@ -1,18 +1,16 @@
 {
-  "configured": true,
-  "googleSheetId": "configured",
-  "tabs": {
-    "raw_voc": {
-      "loaded": true,
-      "rows": 869
-    },
-    "ai_signals": {
-      "loaded": true,
-      "rows": 869
-    },
-    "opportunity_matrix": {
-      "loaded": true,
-      "rows": 6
+  "generated_at": "2026-12-13T08:46:29.775Z",
+  "ok": true,
+  "sync": {
+    "updatedRanges": [
+      "raw_voc!A1:I5",
+      "ai_signals!A1:M5",
+      "opportunity_matrix!A1:O3"
+    ],
+    "rows": {
+      "raw_voc": 4,
+      "ai_signals": 4,
+      "opportunity_matrix": 2
     }
   }
 }

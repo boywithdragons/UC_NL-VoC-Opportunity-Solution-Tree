@@ -1,29 +1,13 @@
 {
-  "generated_at": "2026-12-12T21:25:23.512Z",
-  "lookbackDays": 365,
-  "sources": {
-    "YouTube": {
-      "requested": true,
-      "rows": 0,
-      "error": "No YouTube video URLs configured. The comments actor cannot search by keyword."
-    },
-    "App Store": {
-      "requested": true,
-      "rows": 494
-    },
-    "Google Play": {
-      "requested": true,
-      "rows": 375
-    },
-    "Internal Docs": {
-      "requested": true,
-      "rows": 0,
-      "error": "No internal-docs JSON provided. Configure a sanitized data/internal_docs.json input."
-    }
+  "generated_at": "2026-12-13T08:46:29.270Z",
+  "counts": {
+    "raw_voc": 4,
+    "ai_signals": 4,
+    "opportunity_matrix": 2
   },
-  "llm": {
-    "provider": "openai",
-    "fallbackCount": 869,
-    "unavailableReason": "provider_credits_exhausted"
-  }
+  "warnings": [
+    "App Store actor failed: Input is not valid: Field input.apps is required",
+    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped.",
+    "Gemini extraction failed, using fallback: Gemini API error 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu"
+  ]
 }
