@@ -40,12 +40,16 @@ jobs:
           set -e
           test -n "$GOOGLE_SHEET_ID" || { echo "Missing GOOGLE_SHEET_ID"; exit 1; }
           test -n "$GOOGLE_SERVICE_ACCOUNT_JSON" || { echo "Missing GOOGLE_SERVICE_ACCOUNT_JSON"; exit 1; }
-          test -n "$GEMINI_API_KEY" || { echo "Missing GEMINI_API_KEY"; exit 1; }
+          test -n "$GEMINI_API_KEY" || echo "Warning: GEMINI_API_KEY missing; deterministic signal fallback will be used. Add the secret for Gemini extraction."
           test -n "$APIFY_TOKEN" || echo "Warning: APIFY_TOKEN missing; collection may skip."
 
       - name: Run discovery pipeline
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_ACTOR_REDDIT: ${{ secrets.APIFY_ACTOR_REDDIT }}
+          APIFY_ACTOR_GOOGLEPLAY: ${{ secrets.APIFY_ACTOR_GOOGLEPLAY }}
+          APIFY_ACTOR_APPSTORE: ${{ secrets.APIFY_ACTOR_APPSTORE }}
+          APIFY_ACTOR_YOUTUBE: ${{ secrets.APIFY_ACTOR_YOUTUBE }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
