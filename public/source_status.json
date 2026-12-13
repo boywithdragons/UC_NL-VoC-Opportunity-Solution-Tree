@@ -1,13 +1,16 @@
 {
-  "generated_at": "2026-12-13T08:46:29.270Z",
+  "generated_at": "2026-12-13T08:58:04.618Z",
   "counts": {
-    "raw_voc": 4,
-    "ai_signals": 4,
-    "opportunity_matrix": 2
+    "raw_voc": 238,
+    "ai_signals": 122,
+    "opportunity_matrix": 122
   },
   "warnings": [
-    "App Store actor failed: Input is not valid: Field input.apps is required",
-    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped.",
-    "Gemini extraction failed, using fallback: Gemini API error 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu"
+    "App Store actor returned 0 items for input keys [apps, country, maxItems, sort].",
+    "App Store actor input [apps, country, maxItems, sort] failed: Input is not valid: Field input.apps.0 must be string",
+    "App Store actor input [appIds, country, maxItems, sort] failed: Input is not valid: Field input.apps is required",
+    "App Store actor input [appId, country, maxItems] failed: Input is not valid: Field input.apps is required",
+    "App Store: using public Apple RSS fallback (60 reviews).",
+    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped."
   ]
 }

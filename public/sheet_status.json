@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-13T08:46:29.775Z",
+  "generated_at": "2026-12-13T08:58:05.567Z",
   "ok": true,
   "sync": {
     "updatedRanges": [
-      "raw_voc!A1:I5",
-      "ai_signals!A1:M5",
-      "opportunity_matrix!A1:O3"
+      "raw_voc!A1:I239",
+      "ai_signals!A1:M123",
+      "opportunity_matrix!A1:O123"
     ],
     "rows": {
-      "raw_voc": 4,
-      "ai_signals": 4,
-      "opportunity_matrix": 2
+      "raw_voc": 238,
+      "ai_signals": 122,
+      "opportunity_matrix": 122
     }
   }
 }
