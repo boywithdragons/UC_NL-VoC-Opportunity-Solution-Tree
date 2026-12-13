@@ -2,12 +2,12 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [rebuild/v2]
+    branches: [main]
   workflow_dispatch:
   workflow_run:
     workflows: ["Sync VoC Discovery (Apify + Gemini + Sheets)"]
     types: [completed]
-    branches: [rebuild/v2]
+    branches: [main]
 
 permissions:
   contents: read

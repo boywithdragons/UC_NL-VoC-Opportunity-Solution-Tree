@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: voc-ost-sync-v2
+  group: voc-ost-sync
   cancel-in-progress: false
 
 jobs:
