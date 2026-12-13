@@ -120,16 +120,18 @@ npm run pipeline:collect
    - `GOOGLE_SHEET_ID`
    - `GOOGLE_SERVICE_ACCOUNT_JSON`
    - `GEMINI_API_KEY`
-3. Optional repo variable:
+3. Optional repo variables:
    - `YOUTUBE_VIDEO_URLS` (comma-separated)
+   - `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`)
+   - `APIFY_MAX_ITEMS_PER_SOURCE` (defaults to 60)
 4. Go to **Actions → Sync VoC Discovery (Apify + Gemini + Sheets)**.
-5. Click **Run workflow** (optionally set `lookback_days`).
+5. Click **Run workflow** (optionally set `lookback_days` and `gemini_model`).
 6. After completion, refresh dashboard data.
 
 ### H. Use the 8-question Discovery Q&A tab
 1. Open the **Discovery Q&A** tab.
-2. Click **Generate answers**.
-3. The app synthesizes responses from currently loaded dataset (Pre-loaded or Live), including representative citations and channel counts.
+2. Answers are precomputed by Gemini during the sync run and stored in the snapshot (`discovery_qa`), so the tab renders grounded answers with citations immediately.
+3. If a snapshot has no precomputed answers, click **Generate answers** for an offline heuristic synthesis from the loaded dataset.
 
 ---
 
