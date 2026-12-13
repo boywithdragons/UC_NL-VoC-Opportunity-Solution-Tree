@@ -147,22 +147,41 @@ function heuristicSignal(rec, model) {
   };
 }
 
+export const GEMINI_FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+
 export async function extractSignalsWithGemini(records = [], options = {}) {
   const apiKey = options.apiKey || process.env.GEMINI_API_KEY || '';
   const model = options.model || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   if (!apiKey) throw new Error('GEMINI_API_KEY is required');
+  const models = [...new Set([model, ...GEMINI_FALLBACK_MODELS])];
   const batchSize = Math.max(10, Number(options.batchSize || 30));
+  const budgetMs = Math.max(60000, Number(options.budgetMs || 8 * 60 * 1000));
+  const deadline = Date.now() + budgetMs;
   const allItems = [];
   const degradedBatches = [];
+  const modelsUsed = [];
   for (let i = 0; i < records.length; i += batchSize) {
     const slice = records.slice(i, i + batchSize);
-    try {
-      const parsed = await callGemini({ apiKey, model, prompt: buildPrompt(slice) });
+    let parsed = null;
+    const errors = [];
+    if (Date.now() < deadline) {
+      for (const candidate of models) {
+        try {
+          parsed = await callGemini({ apiKey, model: candidate, prompt: buildPrompt(slice) });
+          if (!modelsUsed.includes(candidate)) modelsUsed.push(candidate);
+          break;
+        } catch (error) {
+          errors.push(`${candidate}: ${error.message}`);
+          if (Date.now() >= deadline) break;
+        }
+      }
+    }
+    if (parsed) {
       const items = Array.isArray(parsed.items) ? parsed.items : [];
-      allItems.push(...items.map((x) => ({ ...x, __offset: i })));
-    } catch (error) {
-      degradedBatches.push(error.message);
-      allItems.push(...slice.map((rec, idx) => ({ __offset: i, idx, __heuristic: true, __rec: rec })));
+      allItems.push(...items.map((x) => ({ ...x, __offset: i, __model: modelsUsed[modelsUsed.length - 1] || model })));
+    } else {
+      degradedBatches.push(errors[0] || 'Gemini time budget exhausted');
+      allItems.push(...slice.map((rec, idx) => ({ __offset: i, idx, __heuristic: true, __rec: rec, __model: model })));
     }
   }
 
@@ -170,7 +189,7 @@ export async function extractSignalsWithGemini(records = [], options = {}) {
   for (const item of allItems) {
     if (item.is_relevant === false) continue;
     if (item.__heuristic && item.__rec) {
-      signals.push(heuristicSignal(item.__rec, model));
+      signals.push(heuristicSignal(item.__rec, item.__model || model));
       continue;
     }
     const rec = records[(item.__offset || 0) + Number(item.idx || 0)];
@@ -197,7 +216,7 @@ export async function extractSignalsWithGemini(records = [], options = {}) {
       silent_churn: Boolean(item.silent_churn),
       source_channel: channel,
       extraction_source: 'gemini',
-      extraction_model: model
+      extraction_model: item.__model || model
     });
   }
   signals.degradedBatches = degradedBatches;
