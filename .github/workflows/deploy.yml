@@ -57,17 +57,6 @@ jobs:
         with:
           enablement: true
 
-      - name: Set Pages deployment source to GitHub Actions
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --method PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow
-          build_type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type')"
-          if [ "$build_type" != "workflow" ]; then
-            echo "Expected Pages build_type=workflow, got: $build_type"
-            exit 1
-          fi
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
