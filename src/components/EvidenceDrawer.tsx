@@ -93,6 +93,7 @@ export default function EvidenceDrawer({ opp, onClose }: Props) {
                 </div>
 
                 <div style={{ marginTop: 6, fontSize: 12 }}><strong>Problem:</strong> {item.recurring_problem || 'n/a'}</div>
+                {item.problem_detail && <div style={{ marginTop: 2, fontSize: 12 }}><strong>Specific issue:</strong> {item.problem_detail}</div>}
                 <div style={{ marginTop: 2, fontSize: 12 }}><strong>JTBD:</strong> {item.blocked_jtbd || 'n/a'}</div>
                 <div style={{ marginTop: 2, fontSize: 12 }}><strong>Target metric:</strong> {item.target_metric || 'n/a'}</div>
 

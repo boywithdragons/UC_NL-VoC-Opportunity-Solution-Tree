@@ -13,7 +13,8 @@ Bundled Internal Docs (FY25/FY26 excerpts + product briefs)
           scripts/run_discovery.mjs (orchestrator)
                         |
                         v
-            Gemini 2.5 Flash (structured extraction)
+            Gemini 3.5 Flash Lite (structured extraction)
+          + canonical problem themes for cross-channel OST grouping
           + silent-churn tagging (3-4 star nuanced reviews)
                         |
                         v
@@ -30,9 +31,13 @@ Bundled Internal Docs (FY25/FY26 excerpts + product briefs)
 
 ### Key design choices
 - **Gemini-only LLM path** for extraction and client-side Q&A synthesis support.
+- **Canonical problem themes** so signals from Reddit, app stores, and internal docs aggregate into one Opportunity Solution Tree.
 - **Batch Sheets writes** via `spreadsheets.values.batchUpdate` to avoid per-row write pressure.
 - **Read-only frontend sheet reads** via gviz endpoints to avoid browser write quota usage.
+- **Resilient collection** — Apify actors first, with Apple RSS / `google-play-scraper` fallbacks if an actor schema changes.
 - **Bundled internal docs** load instantly with no external API dependency.
+
+The Gemini model can be overridden with the `GEMINI_MODEL` repository variable or the `gemini_model` input on manual workflow runs.
 
 ---
 
