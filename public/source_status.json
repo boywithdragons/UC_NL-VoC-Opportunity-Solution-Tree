@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-13T08:58:04.618Z",
+  "generated_at": "2026-12-13T09:10:07.673Z",
   "counts": {
-    "raw_voc": 238,
-    "ai_signals": 122,
-    "opportunity_matrix": 122
+    "raw_voc": 231,
+    "ai_signals": 231,
+    "opportunity_matrix": 5
   },
   "warnings": [
     "App Store actor returned 0 items for input keys [apps, country, maxItems, sort].",
@@ -11,6 +11,7 @@
     "App Store actor input [appIds, country, maxItems, sort] failed: Input is not valid: Field input.apps is required",
     "App Store actor input [appId, country, maxItems] failed: Input is not valid: Field input.apps is required",
     "App Store: using public Apple RSS fallback (60 reviews).",
-    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped."
+    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped.",
+    "Gemini extraction failed, using fallback: Gemini API error 503 (model gemini-3.5-flash-lite): {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   ]
 }
