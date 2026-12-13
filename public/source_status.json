@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-13T09:39:23.495Z",
+  "generated_at": "2026-12-13T09:51:46.142Z",
   "counts": {
-    "raw_voc": 109,
-    "ai_signals": 92,
-    "opportunity_matrix": 12
+    "raw_voc": 102,
+    "ai_signals": 58,
+    "opportunity_matrix": 13
   },
   "warnings": [
-    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped.",
-    "Gemini degraded on 3 batch(es); heuristic extraction used for those records. First error: Gemini API error 503 (model gemini-3.5-flash-lite): {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+    "App Store: Apify actor unavailable (actor returned 0 items for input keys [apps, country, maxItems, sort]); using Apple RSS fallback (50 reviews).",
+    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped."
   ]
 }
