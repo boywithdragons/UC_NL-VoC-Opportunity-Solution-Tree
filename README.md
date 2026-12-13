@@ -163,6 +163,8 @@ Where:
 - **Gemini extraction errors:** verify `GEMINI_API_KEY` and model access.
 - **Sheets write failures:** verify service account has edit access and `GOOGLE_SHEET_ID` is correct.
 - **UI shows stale data:** click refresh/reload actions or rerun workflow and wait for commit.
+- **GitHub Pages shows a blank screen despite a successful deploy:** ensure Pages is configured to publish with GitHub Actions rather than from a repository branch. The deploy workflow now sets and verifies this setting before publishing the built `dist` artifact.
+- **Live deployment branch:** GitHub Pages deploys from `rebuild/v2`; pushes to `main` do not update the live site.
 
 ### Google Sheets quota protection
 - Pipeline writes use a **single** `spreadsheets.values.batchUpdate` call per run (not row-by-row writes).

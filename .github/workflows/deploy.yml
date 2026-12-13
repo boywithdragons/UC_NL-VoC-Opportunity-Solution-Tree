@@ -2,12 +2,12 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [rebuild/v2]
   workflow_dispatch:
   workflow_run:
     workflows: ["Sync VoC Discovery (Apify + Gemini + Sheets)"]
     types: [completed]
-    branches: [main]
+    branches: [rebuild/v2]
 
 permissions:
   contents: read
@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -54,6 +56,17 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      - name: Set Pages deployment source to GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow
+          build_type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type')"
+          if [ "$build_type" != "workflow" ]; then
+            echo "Expected Pages build_type=workflow, got: $build_type"
+            exit 1
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
