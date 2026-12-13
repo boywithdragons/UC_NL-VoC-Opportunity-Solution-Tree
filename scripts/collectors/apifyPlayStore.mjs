@@ -52,7 +52,7 @@ export async function collectPlayStoreRecords({ apifyToken, actorId = 'masait/ap
     const client = new ApifyClient({ token: apifyToken });
     for (const input of candidates) {
       try {
-        const run = await client.actor(actorId).call(input);
+        const run = await client.actor(actorId).call(input, { waitSecs: 240, timeoutSecs: 60, log: null });
         const ds = await client.dataset(run.defaultDatasetId).listItems();
         const items = ds.items || [];
         if (!items.length) {

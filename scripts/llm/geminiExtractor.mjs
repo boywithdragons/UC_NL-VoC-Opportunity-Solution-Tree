@@ -69,14 +69,18 @@ async function callGemini({ apiKey, model, prompt }) {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 8192 }
   });
-  const delays = [10000, 30000, 60000];
+  const delays = [5000, 15000, 30000];
   let lastError;
   for (let attempt = 0; attempt <= delays.length; attempt++) {
     let res;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90000);
     try {
-      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: controller.signal });
     } catch (error) {
-      lastError = error;
+      lastError = error.name === 'AbortError' ? new Error(`Gemini request timed out after 90s (model ${model})`) : error;
+    } finally {
+      clearTimeout(timer);
     }
     if (res) {
       if (res.ok) {
