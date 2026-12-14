@@ -1,12 +1,14 @@
 {
-  "generated_at": "2026-12-13T09:51:46.142Z",
+  "generated_at": "2026-12-14T18:08:42.891Z",
   "counts": {
-    "raw_voc": 102,
-    "ai_signals": 58,
-    "opportunity_matrix": 13
+    "raw_voc": 117,
+    "ai_signals": 62,
+    "opportunity_matrix": 11
   },
   "warnings": [
-    "App Store: Apify actor unavailable (actor returned 0 items for input keys [apps, country, maxItems, sort]); using Apple RSS fallback (50 reviews).",
+    "Reddit actor returned 0 items for input keys [search, subreddit, sort, maxPosts].",
+    "Reddit actor returned 0 items for input keys [searches, maxItems, sort].",
+    "Reddit actor returned 0 items for input keys [searches, maxItems].",
     "No YOUTUBE_VIDEO_URLS provided; YouTube skipped."
   ]
 }
