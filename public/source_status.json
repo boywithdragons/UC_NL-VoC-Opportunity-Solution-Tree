@@ -1,14 +1,15 @@
 {
-  "generated_at": "2026-12-14T18:08:42.891Z",
+  "generated_at": "2026-12-21T09:38:43.908Z",
   "counts": {
-    "raw_voc": 117,
-    "ai_signals": 62,
-    "opportunity_matrix": 11
+    "raw_voc": 65,
+    "ai_signals": 24,
+    "opportunity_matrix": 9
   },
   "warnings": [
     "Reddit actor returned 0 items for input keys [search, subreddit, sort, maxPosts].",
-    "Reddit actor returned 0 items for input keys [searches, maxItems, sort].",
-    "Reddit actor returned 0 items for input keys [searches, maxItems].",
-    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped."
+    "App Store: Apple RSS fallback returned no reviews.",
+    "App Store actor: actor returned 0 items for input keys [apps, country, maxItems, sort]",
+    "No YOUTUBE_VIDEO_URLS provided; YouTube skipped.",
+    "Discovery Q&A generation failed: Gemini API error 503 (model gemini-3.5-flash-lite): {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   ]
 }
